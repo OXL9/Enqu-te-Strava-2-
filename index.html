@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace – Quand courir devient une activité sous surveillance</title>
+<meta name="description" content="Enquête sur la manière dont les fonctionnalités sociales de Strava facilitent la traque et le repérage de victimes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Termina : placez fonts/Termina-Bold.woff2 (licence requise). Sinon Unbounded sert de repli. */
+@font-face{font-family:"Termina";src:local("Termina Bold"),url("fonts/Termina-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#000;--bg2:#121212;--tx:#f2efe9;--mu:#a29d94;--or:#fc4c02;--ln:#2c2c2c;--ok:#7fd48a}
+:root[data-theme="light"]{--bg:#faf7f2;--bg2:#ece7de;--tx:#16130f;--mu:#625c52;--or:#d63e00;--ln:#d2cbbf;--ok:#1f7a35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif;transition:background .25s,color .25s}
+h1,h2,h3{font-family:"Termina","Unbounded",sans-serif;font-weight:800;line-height:1.1;margin:0 0 .6em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,5.6vw,4.2rem)}h2{font-size:clamp(1.5rem,3.2vw,2.3rem)}h3{font-size:1.1rem;font-weight:700}
+a{color:var(--or)}p{max-width:68ch}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;flex-wrap:wrap}
+.logo{font:800 1.15rem "Termina","Unbounded",sans-serif;color:var(--tx);text-decoration:none;margin-right:auto}
+.logo i{color:var(--or);font-style:normal}
+nav{display:flex;gap:.2rem;flex-wrap:wrap}
+nav a{color:var(--mu);text-decoration:none;padding:.4rem .7rem;border-bottom:2px solid transparent;font-weight:500}
+nav a:hover{color:var(--tx)}nav a.on{color:var(--tx);border-color:var(--or)}
+#th{background:none;border:1px solid var(--ln);color:var(--tx);border-radius:99px;padding:.35rem .9rem;cursor:pointer;font:500 .9rem inherit}
+#th:hover{border-color:var(--or)}
+main{max-width:1000px;margin:0 auto;padding:0 1.2rem 4rem}
+.page{display:none}.page.on{display:block}
+.hero{padding:4rem 0 2rem}
+.hero svg{width:100%;height:auto;margin-top:1.5rem}
+.route{fill:none;stroke:var(--or);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:dr 4s ease-out .3s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.route{animation:none;stroke-dashoffset:0}}
+.slogan{border-left:4px solid var(--or);padding-left:1rem;font-size:1.2rem;font-weight:500;max-width:60ch}
+section{padding:2.5rem 0;border-top:1px solid var(--ln)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;border:1px solid var(--ln)}
+.stats div{padding:1.2rem;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.stats b{display:block;font:800 2.3rem "Termina","Unbounded",sans-serif;color:var(--or);line-height:1}
+.stats span{color:var(--mu);font-size:.93rem}
+.card{background:var(--bg2);border-left:4px solid var(--or);padding:1.1rem 1.3rem;margin:1rem 0}
+.card small{color:var(--mu);display:block;margin-top:.4rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.cols .card{margin:0}
+.versus{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.versus>div{border:1px solid var(--ln);padding:1.2rem}
+.versus h3{color:var(--or)}
+fig,figure{margin:1.5rem 0}
+figure{border:1px solid var(--ln);padding:.6rem;background:var(--bg2)}
+figure img{max-width:100%;display:block}
+figcaption{color:var(--mu);font-size:.9rem;padding:.5rem .3rem 0}
+.ph{min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mu);border:1px dashed var(--ln);padding:1rem;font-size:.9rem}
+.src{margin:1.2rem 0;padding:1rem 0;border-bottom:1px solid var(--ln)}
+.src h3{margin-bottom:.3rem}
+.src .v{font-weight:600}
+button.go,a.go{display:inline-block;background:var(--or);color:#000;border:0;border-radius:4px;padding:.7rem 1.3rem;font:600 1rem inherit;cursor:pointer;text-decoration:none}
+button.go:hover,a.go:hover{filter:brightness(1.1)}
+.form{background:var(--bg2);border:1px solid var(--ln);padding:1.4rem;max-width:640px}
+.form label{display:block;font-weight:600;margin:1.1rem 0 .3rem}
+.form select{width:100%;padding:.65rem;background:var(--bg);color:var(--tx);border:1px solid var(--ln);font:inherit;border-radius:4px}
+.form .def{color:var(--mu);font-size:.85rem;font-weight:400}
+.tag{display:inline-block;background:var(--or);color:#000;font-weight:600;font-size:.85rem;padding:.1rem .5rem;border-radius:3px}
+.lk{list-style:none;padding:0;margin:1rem 0}
+.lk li{padding:.8rem 1rem;border:1px solid var(--ln);margin:.5rem 0;background:var(--bg2)}
+.lk li.bad{border-left:4px solid var(--or)}.lk li.good{border-left:4px solid var(--ok)}
+footer{border-top:1px solid var(--ln);padding:1.5rem 1.2rem;color:var(--mu);font-size:.9rem;text-align:center}
+footer a{color:var(--mu)}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#accueil">Trace<i>.</i></a>
+<nav aria-label="Navigation principale">
+<a href="#accueil">Accueil</a><a href="#inscription">Inscription</a><a href="#coulisses">Coulisses</a><a href="#temoignages">Témoignages</a><a href="#sources">Sources</a><a href="#mentions">Mentions légales</a>
+</nav>
+<button id="th" aria-pressed="false">Mode jour</button>
+</header>
+<main>
+
+<!-- ACCUEIL -->
+<div class="page" id="accueil">
+<div class="hero">
+<h1>Courir, c'est laisser une trace.<br>Quelqu'un la lit.</h1>
+<p class="slogan">Est-ce que le partage de performance doit faire de vos logs GPS une source de renseignement pour des prédateurs ?</p>
+<svg viewBox="0 0 900 220" aria-hidden="true"><path class="route" d="M10 190 C80 190 90 60 170 70 S250 170 330 140 S400 40 480 60 S560 180 640 150 S720 50 800 80 S870 140 890 120"/></svg>
+</div>
+<section>
+<p>Strava est conçue pour partager ses sorties. Mais un parcours enregistré révèle des horaires, des habitudes, un point de départ, parfois un domicile. Notre enquête montre comment ces outils communautaires peuvent servir à identifier une personne, cartographier ses habitudes et anticiper sa présence sur un lieu isolé.</p>
+<div class="stats">
+<div><b>56 %</b><span>des coureuses ont déjà vécu une situation problématique (regards, remarques sexistes, menaces).</span></div>
+<div><b>13 %</b><span>seulement se sentent totalement en sécurité lors de leur sortie.</span></div>
+<div><b>18 000</b><span>militaires localisés par « Le Monde » grâce à Strava (StravaLeaks).</span></div>
+<div><b>4 / 4</b><span>sorties passant par la même boucle pour notre profil test, en un mois.</span></div>
+<div><b>5 918</b><span>signalements liés au harcèlement au 4ᵉ trimestre 2025 (Strava).</span></div>
+<div><b>9 mois</b><span>de harcèlement via plusieurs applications dont Strava (Écosse, 2022).</span></div>
+</div>
+</section>
+<section>
+<h2>Ce que nous avons fait</h2>
+<div class="cols">
+<div class="card"><h3>Une expérience</h3><p>Sans outil de piratage, depuis un classement public, nous avons isolé un profil, reconstitué sa routine et retrouvé son identité en quelques recherches.</p></div>
+<div class="card"><h3>Des cas réels</h3><p>Harcèlement d'ex-conjoints, inconnus qui connaissent vos habitudes, journalistes et militaires exposés : la même faille revient.</p></div>
+<div class="card"><h3>Un expert</h3><p>Antoine Schirer (« Le Monde ») nous répond : pour lui, Strava ne sous-estime pas le risque, elle le laisse en place.</p></div>
+</div>
+<p style="margin-top:1.5rem"><a class="go" href="#inscription">Simuler une inscription</a></p>
+</section>
+</div>
+
+<!-- INSCRIPTION -->
+<div class="page" id="inscription">
+<div class="hero" style="padding-bottom:1rem">
+<h1>Créez un compte Strava</h1>
+<p>Simulation : aucun champ libre, aucune donnée personnelle saisie ni envoyée. Choisissez comme le ferait un utilisateur pressé. Les options préremplies reprennent les réglages par défaut constatés lors de notre inscription.</p>
+</div>
+<div class="form" id="f">
+<label for="q1">Nom affiché</label>
+<select id="q1"><option value="0">Prénom + nom complet (exemple : Camille Durand)</option><option value="1">Prénom + initiale</option><option value="2">Pseudo sans rapport</option></select>
+<label for="q2">Photo de profil</label>
+<select id="q2"><option value="0">Une vraie photo de moi</option><option value="1">Une photo de paysage</option><option value="2">Avatar par défaut</option></select>
+<label for="q3">Ville</label>
+<select id="q3"><option value="0">Ma ville exacte</option><option value="1">Ma région</option><option value="2">Je ne renseigne rien</option></select>
+<label for="q4">Qui voit mon profil ? <span class="def">(par défaut : tout le monde)</span></label>
+<select id="q4"><option value="0">Tout le monde</option><option value="1">Mes abonnés</option></select>
+<label for="q5">Qui voit mes activités et mes cartes ? <span class="def">(par défaut : tout le monde)</span></label>
+<select id="q5"><option value="0">Tout le monde</option><option value="1">Mes abonnés</option><option value="2">Moi uniquement</option></select>
+<label for="q6">Zone de confidentialité autour de chez moi <span class="def">(à activer soi-même)</span></label>
+<select id="q6"><option value="0">Je ne sais pas ce que c'est, je passe</option><option value="1">Activée</option></select>
+<label for="q7">Je cours surtout</label>
+<select id="q7"><option value="0">Toujours le même parc, le soir</option><option value="1">Des parcours variés, à des heures variables</option></select>
+<p style="margin-top:1.4rem"><button class="go" id="sub">Créer mon compte</button></p>
+</div>
+<div id="res" hidden>
+<h2>Ce qu'un inconnu peut déduire de vos choix</h2>
+<p id="sc"></p>
+<ul class="lk" id="lst"></ul>
+<div class="card"><h3>Ce que nous avons constaté</h3><p>À l'inscription, le profil, les activités et les activités de groupe sont visibles par tout le monde. Seule la fonction « Flyby » est désactivée d'office. Tout le reste demande une action de votre part, et l'utilisateur moyen ne la fait pas.</p></div>
+<div class="card"><h3>Les bons réflexes</h3><p>Passez vos activités en « abonnés » ou « moi uniquement », créez une zone de confidentialité autour de chez vous, évitez nom complet et vraie photo si vous n'en avez pas besoin, et variez vos horaires et vos trajets.</p></div>
+<p><button class="go" id="again">Recommencer</button></p>
+</div>
+</div>
+
+<!-- COULISSES -->
+<div class="page" id="coulisses">
+<div class="hero" style="padding-bottom:1rem">
+<h1>Coulisses de l'enquête</h1>
+<p>Nous avons voulu mesurer la perméabilité des données sur Strava avec un seul principe : n'utiliser que ce que n'importe qui peut voir.</p>
+</div>
+<div class="card"><b>Précaution éthique.</b> La personne étudiée est une utilisatrice réelle. Son identité, sa photo, ses coordonnées et son employeur sont volontairement masqués sur ce site : la démonstration n'a pas besoin de les exposer, et les publier reproduirait le danger que nous dénonçons. Elle est désignée ici comme le « profil A ».</div>
+<section>
+<h2>Étape 1 : un terrain neutre, un classement public</h2>
+<p>Nous partons du Jardin Public de Bordeaux, un segment de 1,13 km avec plus de 90 000 tentatives de 10 600 personnes. Le classement est public. Strava propose nativement des filtres : genre, tranche d'âge, poids. Nous avons filtré sur « Femmes », « 20 à 24 ans » et « moins de 54 kg ».</p>
+<p><b>Analyse :</b> ces filtres sont conçus pour comparer des performances équitablement. Détournés, ils fabriquent un catalogue de cibles par critères physiques en trois clics, sans compte professionnel.</p>
+<figure><img src="img/classement-segment.png" alt="Classement du segment filtré par genre et âge, noms masqués" onerror="this.remove()"><div class="ph">Capture à placer : img/classement-segment.png (noms floutés)</div><figcaption>Classement filtré du segment. Pensez à flouter tous les noms.</figcaption></figure>
+</section>
+<section>
+<h2>Étape 2 : la routine se dessine</h2>
+<p>Le profil A est resté sur les réglages par défaut. Tout son historique est lisible. Depuis début novembre, elle court au moins une fois par semaine dans le Jardin Public. Superposées sur la période du 1ᵉʳ novembre au 1ᵉʳ décembre 2026, ses quatre sorties passent toutes par la même boucle extérieure ; seules quelques variantes à l'intérieur du parc changent.</p>
+<p><b>Analyse :</b> une trace seule est anecdotique. Quatre traces superposées donnent un schéma : où, quand, par où. C'est exactement ce dont a besoin quelqu'un qui veut anticiper une présence, sur un parcours régulier et parfois peu fréquenté en fin de journée.</p>
+<figure><img src="img/frequence-passages.png" alt="Carte de fréquence des passages dans le parc" onerror="this.remove()"><div class="ph">Capture à placer : img/frequence-passages.png (carte de fréquence, sans nom)</div><figcaption>Zone de passage systématique (4 sorties sur 4) et variantes ponctuelles.</figcaption></figure>
+</section>
+<section>
+<h2>Étape 3 : le pivot vers l'identité</h2>
+<p>Le compte affichait un prénom, un nom et une photo. Une recherche croisée sur une plateforme professionnelle publique a suffi pour confirmer l'identité par reconnaissance visuelle. Elle a révélé un poste, un employeur situé dans la même ville, un parcours d'études ailleurs en France et des coordonnées professionnelles directes (<i>non reproduites ici</i>).</p>
+<p><b>Analyse :</b> c'est le « pivot » des enquêtes en sources ouvertes : passer d'un profil sportif à une fiche d'identité. Les horaires de bureau croisés avec les créneaux de course permettent même de deviner quand la personne est seule dans le parc. En quelques minutes, nous avions lieu, rythme, identité et moyen de contact.</p>
+</section>
+<section>
+<h2>Étape 4 : les réglages par défaut</h2>
+<p>Lors d'une inscription classique, profil, activités et activités de groupe sont visibles par « tout le monde ». Seule la fonction Flyby, qui permet de voir qui se trouvait à proximité minute par minute, est désactivée par défaut.</p>
+<p><b>Analyse :</b> c'est un choix d'opt-out : la protection suppose que l'utilisateur sache chercher et modifier ses réglages. Antoine Schirer le formule ainsi : passer à l'opt-in réduirait nettement l'exposition, sans difficulté technique.</p>
+<figure><img src="img/parametres-defaut.png" alt="Réglages par défaut à l'inscription sur Strava" onerror="this.remove()"><div class="ph">Capture à placer : img/parametres-defaut.png (réglages par défaut)</div><figcaption>Réglages proposés à la création d'un compte.</figcaption></figure>
+</section>
+</div>
+
+<!-- TEMOIGNAGES -->
+<div class="page" id="temoignages">
+<div class="hero" style="padding-bottom:1rem"><h1>Témoignages</h1><p>Des histoires différentes, un même mécanisme : une donnée sportive devient un moyen de savoir où se trouve quelqu'un.</p></div>
+<div class="card"><h3>Amy, 18 ans, cycliste (Australie, 2026)</h3><p>Pendant des semaines, un homme lui écrit sur Strava, dit l'avoir croisée sur la route et annonce qu'il viendra lui parler. Il se présente au café où elle est avec d'autres cyclistes, et malgré le refus du groupe, suit les femmes sur leur trajet retour.</p><small>Source : ABC News</small></div>
+<div class="card"><h3>Christopher Campbell et son ex-compagne (Royaume-Uni, 2021)</h3><p>Il suit le compte Strava de son ancienne compagne et lui fait savoir qu'il la surveille. Elle craint de le voir arriver chez elle ou sur ses parcours, et change ses habitudes par peur. Il reconnaît les faits et reçoit une ordonnance restrictive de deux ans.</p><small>Source : presse britannique (Derbyshire)</small></div>
+<div class="card"><h3>Daniel Mann (Écosse, 2022)</h3><p>Ignoré sur Facebook, Twitter et par e-mail, il utilise Strava pour contacter son ex pendant près de neuf mois, malgré les avertissements de la police. Il est condamné pour harcèlement.</p></div>
+<div class="card"><h3>Rosie Spinks, journaliste</h3><p>Elle reçoit des « kudos » d'inconnus sur des courses qui partent de chez elle, alors qu'elle pensait avoir réglé sa confidentialité au plus strict.</p></div>
+<div class="card"><h3>Trois coureuses (JDM)</h3><p>Elles racontent avoir été suivies par des hommes grâce à Strava. L'une d'elles a été abordée par un inconnu qui connaissait ses habitudes de course.</p></div>
+<div class="card"><h3>Un utilisateur de Reddit</h3><p>Il reçoit des commentaires de cyber-harcèlement d'un compte « fantôme » et des signalements anonymes de ses sorties. Le support Strava ne l'aide pas à identifier la personne.</p></div>
+<div class="card"><h3>Podcast Safe Place : « Il faut qu'on parle du harcèlement de rue quand on court »</h3><p>Regards insistants, filature, agression physique dans les escaliers du métro après un entraînement, et l'hypervigilance qui s'installe. Une coureuse a cru être suivie pendant 45 minutes alors que l'homme se servait simplement de son allure pour se motiver.</p></div>
+<div class="card"><h3>Antoine Schirer, journaliste au « Monde »</h3><p>À notre question, il répond que la faille est « béante », signalée à plusieurs reprises, et que Strava n'a rien changé. Il pense que le législateur serait légitime pour intervenir.</p></div>
+</div>
+
+<!-- SOURCES -->
+<div class="page" id="sources">
+<div class="hero" style="padding-bottom:1rem"><h1>Sources et contradictoire</h1></div>
+<h2>Nos sources, ce qu'elles prouvent</h2>
+<div class="src"><h3>Heatmap mondiale, 2017–2018</h3><p>Une carte d'activités publiques a laissé apparaître les itinéraires autour de bases militaires, notamment en Afghanistan. <span class="v">Ce qu'elle prouve :</span> agrégées, des données anodines deviennent un renseignement. Strava a renvoyé vers les choix des utilisateurs.</p></div>
+<div class="src"><h3>StravaLeaks, « Le Monde », 2024</h3><p>Les journalistes ont identifié environ 18 000 militaires et retrouvé déplacements et lieux de résidence à partir de profils publics. <span class="v">Ce qu'elle prouve :</span> huit ans après la heatmap, la faille est toujours là.</p></div>
+<div class="src"><h3>Entretien avec Antoine Schirer</h3><p>Selon lui, Strava ne sous-estime pas le risque mais le renvoie aux utilisateurs ; restreindre la page « segment » et passer à l'opt-in suffirait. <span class="v">Ce qu'elle prouve :</span> un expert qualifie l'inaction de choix économique, pas technique.</p></div>
+<div class="src"><h3>Enquête de l'Observatoire des pratiques (restitution Union Sport &amp; Cycle)</h3><p>56 % des femmes ont vécu une situation problématique en courant ; 13 % se sentent totalement en sécurité ; 57 % choisissent des parcours adaptés, 53 % évitent les heures tardives, 35 % utilisent une application de géolocalisation. <span class="v">Ce qu'elle prouve :</span> l'insécurité est déjà là, et ces stratégies d'évitement sont précisément celles que la trace GPS publique annule.</p></div>
+<div class="src"><h3>Rapport de transparence Strava, 4ᵉ trimestre 2025</h3><p>5 918 signalements de harcèlement, dont 2 341 sur des commentaires et 369 sur des clubs. <span class="v">Ce qu'il prouve :</span> Strava reconnaît le phénomène, mais le chiffre mesure ce qui est signalé, pas ce qui est subi, et ne dit rien de la surveillance silencieuse.</p></div>
+<div class="src"><h3>Communiqué Strava : « In a World of Digital Oversharing »</h3><p>195 millions d'utilisateurs, zones de confidentialité, contrôle de la visibilité, mais le choix et la responsabilité du partage restent à l'utilisateur. <span class="v">Ce qu'il prouve :</span> les outils existent ; la question est leur activation par défaut.</p></div>
+<div class="src"><h3>Affaires judiciaires et cas de presse</h3><p>Mann (Écosse, 2022), Campbell (2021), Amy (2026), Rosie Spinks, les trois coureuses de JDM. <span class="v">Ce qu'elles prouvent :</span> un schéma récurrent, la surveillance par l'ex ou l'inconnu, et des conséquences concrètes : condamnations, peur, changement de comportement.</p></div>
+<div class="src"><h3>Réglages par défaut et notre expérience</h3><p>Profil, activités et groupes visibles par tous à l'inscription ; filtres par genre, âge et poids. <span class="v">Ce que nos relevés prouvent :</span> aucune compétence technique n'est requise.</p></div>
+
+<section>
+<h2>Le contradictoire : l'application est-elle vraiment fautive ?</h2>
+<div class="versus">
+<div><h3>Ce que Strava peut répondre</h3><p>Les zones de confidentialité masquent domicile et travail. Chacun règle qui voit ses activités, et peut cacher l'heure ou la fréquence cardiaque. Flyby est désactivé d'office. La heatmap ne repose que sur des activités rendues publiques. Les harceleurs poursuivent aussi leurs victimes sur Facebook, Twitter ou par e-mail : Strava n'est qu'un canal parmi d'autres.</p></div>
+<div><h3>Ce que l'enquête répond</h3><p>Un réglage caché n'est pas un consentement. Une zone de confidentialité ne protège pas un parc où l'on court toujours à la même heure. Les réglages par défaut sont publics, et les filtres par poids ou âge n'ont pas de raison d'être accessibles à des inconnus. Le fait que d'autres canaux existent n'excuse pas d'en ajouter un.</p></div>
+</div>
+<div class="card"><h3>Les limites de notre propre enquête</h3><p>Notre test porte sur un profil à Bordeaux et ne dit rien de la proportion d'utilisateurs exposés. Un profil exposé n'est pas une victime : le risque est potentiel. Le vécu de coureuses qui se sentent suivies à tort (cf. Safe Place) rappelle aussi que l'hypervigilance a un coût. L'enjeu n'est pas de dissuader de courir, mais de rendre le partage choisi plutôt que subi.</p></div>
+</section>
+</div>
+
+<!-- MENTIONS -->
+<div class="page" id="mentions">
+<div class="hero" style="padding-bottom:1rem"><h1>Mentions légales</h1></div>
+<h3>Éditeur</h3><p>Site réalisé dans un cadre pédagogique par [Prénom Nom] et [Prénom Nom], étudiants en BUT 3 Information numérique dans les organisations, [Nom de l'IUT / de l'université], [adresse]. Directeur de publication : [à compléter]. Contact : [adresse e-mail].</p>
+<h3>Hébergement</h3><p>GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<h3>Données personnelles</h3><p>Ce site ne dépose aucun cookie de suivi et ne collecte aucune donnée. La simulation d'inscription fonctionne dans votre navigateur ; aucun choix n'est transmis ni enregistré. Seule la préférence « mode jour / nuit » est mémorisée localement dans votre navigateur.</p>
+<h3>Anonymisation</h3><p>Les personnes étudiées dans l'expérience sont anonymisées. Toute ressemblance avec une personne réelle serait fortuite. Pour toute demande de retrait, écrivez à l'adresse de contact : le contenu sera retiré sans délai.</p>
+<h3>Propriété intellectuelle et sources</h3><p>Les textes sont originaux. Les marques Strava, LinkedIn, Reddit et Le Monde appartiennent à leurs titulaires ; les extraits sont cités à titre d'illustration et de critique dans un cadre pédagogique, avec indication de leur source.</p>
+<h3>Responsabilité</h3><p>Les informations sont celles disponibles à la date de l'enquête (novembre-décembre 2026) et peuvent évoluer. Les cas judiciaires sont rapportés d'après la presse citée.</p>
+</div>
+
+</main>
+<footer>Projet pédagogique BUT 3 · Enquête Strava · <a href="#mentions">Mentions légales</a></footer>
+
+<script>
+(function(){
+var R=document.documentElement,B=document.getElementById("th");
+try{var s=localStorage.getItem("th");if(s)R.setAttribute("data-theme",s)}catch(e){}
+function lab(){var d=R.getAttribute("data-theme")==="dark";B.textContent=d?"Mode jour":"Mode nuit";B.setAttribute("aria-pressed",String(!d))}
+B.onclick=function(){var n=R.getAttribute("data-theme")==="dark"?"light":"dark";R.setAttribute("data-theme",n);try{localStorage.setItem("th",n)}catch(e){}lab()};lab();
+
+var P=["accueil","inscription","coulisses","temoignages","sources","mentions"];
+function route(){var h=(location.hash||"#accueil").slice(1);if(P.indexOf(h)<0)h="accueil";
+P.forEach(function(p){document.getElementById(p).classList.toggle("on",p===h)});
+document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+h)});
+document.title="Trace – "+h;window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);route();
+
+function v(i){return +document.getElementById(i).value}
+document.getElementById("sub").onclick=function(){
+var items=[],pts=0;
+function add(bad,t){items.push([bad,t]);if(bad)pts++}
+add(v("q1")==0,v("q1")==0?"Votre nom complet est affiché : n'importe qui peut vous retrouver sur LinkedIn ou dans un annuaire.":"Votre nom ne permet pas de vous identifier directement : bon point.");
+add(v("q2")==0,v("q2")==0?"Une vraie photo permet de confirmer votre identité par simple reconnaissance visuelle.":"Votre photo ne montre pas votre visage : l'identification est plus difficile.");
+add(v("q3")==0,v("q3")==0?"Votre ville exacte réduit la zone de recherche à quelques quartiers.":"Votre localisation reste vague ou absente.");
+add(v("q4")==0,v("q4")==0?"Votre profil est visible par tous les utilisateurs de Strava, abonnés ou non.":"Seuls vos abonnés voient votre profil.");
+add(v("q5")==0,v("q5")==0?"Vos activités et cartes sont publiques : parcours, horaires et points de départ lisibles par tous.":(v("q5")==1?"Vos abonnés voient vos parcours : acceptez-vous seulement des personnes que vous connaissez ?":"Vos activités ne sont visibles que par vous."));
+add(v("q6")==0,v("q6")==0?"Sans zone de confidentialité, vos départs et arrivées peuvent désigner votre domicile.":"Votre zone de confidentialité masque les abords de chez vous.");
+add(v("q7")==0,v("q7")==0?"Même parc, même créneau : après quelques sorties, votre présence est prévisible.":"Vos horaires et trajets varient : votre routine est plus difficile à lire.");
+document.getElementById("sc").innerHTML="Vos choix exposent <span class='tag'>"+pts+" point"+(pts>1?"s":"")+" sur 7</span> à un observateur extérieur.";
+document.getElementById("lst").innerHTML=items.map(function(i){return "<li class='"+(i[0]?"bad":"good")+"'>"+i[1]+"</li>"}).join("");
+document.getElementById("f").hidden=true;document.getElementById("res").hidden=false;window.scrollTo(0,0)};
+document.getElementById("again").onclick=function(){document.getElementById("f").hidden=false;document.getElementById("res").hidden=true;window.scrollTo(0,0)};
+})();
+</script>
+</body>
+</html>
